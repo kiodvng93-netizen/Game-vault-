@@ -1,0 +1,787 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#14131c; --surface:#1e1c2a; --surface-2:#28253a; --surface-3:#322e47;
+    --line:#37324b; --text:#edeaf2; --muted:#9a95b0; --faint:#67627e;
+    --gold:#f0b45c; --teal:#57c9b5; --slate:#8a93b0; --rose:#d77e86;
+    --gold-dim:#5a4a2d; --teal-dim:#2a4a45; --slate-dim:#34384a; --rose-dim:#4a2e31;
+    --radius:14px; --radius-sm:9px; --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:transparent;color:var(--text);
+    font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit}
+  input[type=range]{accent-color:var(--gold)}
+  .mono{font-family:"Space Mono",monospace}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 24px;background:var(--bg);
+    border-radius:18px;min-height:560px;border:1px solid var(--line)}
+
+  /* header */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+    flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;flex-direction:column;gap:3px}
+  .brand h1{font-family:"Syne",sans-serif;font-weight:800;font-size:30px;letter-spacing:-.02em;
+    margin:0;line-height:1;background:linear-gradient(94deg,var(--gold),var(--rose) 70%,var(--teal));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .brand .sub{font-size:12.5px;color:var(--muted)}
+  .head-actions{display:flex;gap:10px;align-items:center}
+  .btn{padding:11px 16px;border-radius:11px;font-weight:600;font-size:13.5px;
+    transition:transform .15s var(--ease),background .15s,border-color .15s;
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .btn:hover{transform:translateY(-1px);background:var(--surface-2)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .btn:disabled{opacity:.55;cursor:default;transform:none}
+  .btn-primary{background:linear-gradient(96deg,var(--gold),#e89a4a);color:#241a08;border-color:transparent;font-weight:700}
+  .btn-primary:hover{background:linear-gradient(96deg,#f4bd6c,#ef9f4d)}
+  .btn-ghost{background:transparent}
+  .icn{width:16px;height:16px;display:inline-block;vertical-align:-2px}
+
+  /* profile */
+  .profile{margin:20px 0 0;border-radius:16px;padding:1px;background:linear-gradient(120deg,var(--gold),var(--rose) 55%,var(--teal))}
+  .profile-inner{background:linear-gradient(150deg,#1b1928,#211d30);border-radius:15px;padding:20px 22px;position:relative;overflow:hidden}
+  .profile-inner::before{content:"";position:absolute;inset:0;background:radial-gradient(500px 200px at 92% -40%,rgba(240,180,92,.13),transparent 60%);pointer-events:none}
+  .profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .profile .eyebrow{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  .profile .name{font-family:"Syne",sans-serif;font-weight:800;font-size:25px;letter-spacing:-.01em;margin:8px 0 0;line-height:1.1}
+  .profile .para{font-size:14px;line-height:1.62;color:#d6d2e2;margin:12px 0 0;max-width:760px}
+  .profile .meta{font-family:"Space Mono",monospace;font-size:10.5px;color:var(--faint);margin-top:14px}
+  .regen{font-size:12px;color:var(--muted);padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.15)}
+  .regen:hover{color:var(--text);background:var(--surface-2)}
+  .progress-card{margin:20px 0 0;border:1px dashed var(--line);border-radius:14px;padding:18px 22px;background:var(--surface)}
+  .progress-card .eyebrow{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+  .progress-card p{font-size:13px;color:var(--muted);margin:8px 0 12px;line-height:1.5}
+  .ptrack{height:8px;border-radius:6px;background:var(--surface-3);overflow:hidden}
+  .pfill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .8s var(--ease)}
+  .pcount{font-family:"Space Mono",monospace;font-size:11px;color:var(--faint);margin-top:8px;display:block}
+
+  /* dna */
+  .dna-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .panel{border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);padding:17px 19px;position:relative;overflow:hidden}
+  .panel.neg::after{content:"";position:absolute;inset:0;background:radial-gradient(360px 140px at 88% -30%,rgba(215,126,134,.10),transparent 60%);pointer-events:none}
+  .panel.pos::after{content:"";position:absolute;inset:0;background:radial-gradient(360px 140px at 88% -30%,rgba(87,201,181,.10),transparent 60%);pointer-events:none}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .eyebrow-t{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+  .eyebrow-r{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--rose)}
+  .panel .sub{font-size:11px;color:var(--faint)}
+  .bars{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+  .bar-row{display:flex;flex-direction:column;gap:5px}
+  .bar-label{display:flex;justify-content:space-between;font-size:12.5px}
+  .bar-label .cnt{font-family:"Space Mono",monospace;color:var(--faint);font-size:10.5px}
+  .bar-track{height:7px;border-radius:6px;background:var(--surface-3);overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;width:0;transition:width .9s var(--ease)}
+  .bar-fill.pos{background:linear-gradient(90deg,var(--teal),var(--gold))}
+  .bar-fill.neg{background:linear-gradient(90deg,#7a4347,var(--rose))}
+  .panel-empty{font-size:12.5px;color:var(--faint);margin-top:10px;line-height:1.5}
+
+  /* controls */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 14px}
+  .search{flex:1;min-width:190px;position:relative}
+  .search input{width:100%;padding:11px 13px 11px 38px;border-radius:11px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:14px}
+  .search input::placeholder{color:var(--faint)}
+  .search .icn{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint)}
+  .seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;flex-wrap:wrap}
+  .seg button{padding:8px 11px;border-radius:8px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .seg button[aria-pressed="true"]{background:var(--surface-3);color:var(--text)}
+  select.filter{padding:10px 12px;border-radius:11px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:13px}
+  input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+
+  .stats{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:16px;font-family:"Space Mono",monospace;font-size:12px;color:var(--muted)}
+  .stats b{color:var(--text);font-weight:700}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;position:relative;overflow:hidden;transition:transform .18s var(--ease),border-color .18s;animation:rise .4s var(--ease) both}
+  .card:hover{transform:translateY(-3px);border-color:var(--surface-3)}
+  .card .edge{position:absolute;left:0;top:0;bottom:0;width:4px}
+  .card.v-loved .edge{background:var(--gold)} .card.v-liked .edge{background:var(--teal)}
+  .card.v-mixed .edge{background:var(--slate)} .card.v-disliked .edge{background:var(--rose)}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .card h3{font-family:"Syne",sans-serif;font-weight:700;font-size:17px;margin:0;line-height:1.2;letter-spacing:-.01em;padding-left:6px}
+  .platform{font-family:"Space Mono",monospace;font-size:11px;color:var(--faint);padding-left:6px;margin-top:3px}
+  .vchip{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+  .verdict{font-family:"Space Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:4px 8px;border-radius:7px;white-space:nowrap}
+  .v-loved .verdict{background:var(--gold-dim);color:var(--gold)} .v-liked .verdict{background:var(--teal-dim);color:var(--teal)}
+  .v-mixed .verdict{background:var(--slate-dim);color:var(--slate)} .v-disliked .verdict{background:var(--rose-dim);color:var(--rose)}
+  .score{font-family:"Space Mono",monospace;font-size:11px;color:var(--muted)}
+  .score b{color:var(--text);font-size:13px}
+  .seg-tags{margin-top:12px;padding-left:6px}
+  .tlabel{font-family:"Space Mono",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+  .tlabel.pos{color:var(--teal)} .tlabel.neg{color:var(--rose)}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .tag{font-size:11px;padding:3px 8px;border-radius:6px}
+  .tag.pos{color:#cfeae3;background:var(--teal-dim)} .tag.neg{color:#eccfd2;background:var(--rose-dim)}
+  .notes{font-size:12.5px;color:var(--muted);margin:10px 0 0;padding-left:6px;line-height:1.45;font-style:italic}
+  .card-actions{display:flex;gap:6px;margin-top:13px;padding-left:6px;opacity:0;transition:opacity .15s}
+  .card:hover .card-actions,.card:focus-within .card-actions{opacity:1}
+  .mini{font-size:11.5px;color:var(--faint);padding:4px 9px;border-radius:7px;border:1px solid var(--line)}
+  .mini:hover{color:var(--text);background:var(--surface-2)}
+  .mini.del:hover{color:var(--rose);border-color:var(--rose-dim)}
+
+  .empty{text-align:center;padding:64px 20px;color:var(--muted)}
+  .empty h2{font-family:"Syne",sans-serif;color:var(--text);font-size:20px;margin:0 0 8px}
+  .empty p{font-size:14px;max-width:400px;margin:0 auto 22px;line-height:1.55}
+
+  /* modal */
+  .scrim{position:fixed;inset:0;background:rgba(8,7,14,.66);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:34px 16px;z-index:50;overflow-y:auto;animation:fade .2s ease}
+  .modal{width:100%;max-width:560px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;animation:rise .28s var(--ease) both;margin:auto 0}
+  .modal.wide{max-width:700px}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .modal-head h2{font-family:"Syne",sans-serif;font-size:20px;margin:0}
+  .modal-sub{font-size:12.5px;color:var(--muted);margin:0 0 18px;line-height:1.5}
+  .x{font-size:22px;color:var(--muted);line-height:1;padding:4px 8px;border-radius:8px}
+  .x:hover{color:var(--text);background:var(--surface-2)}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:7px;letter-spacing:.02em}
+  .field input,.field select,.field textarea{width:100%;padding:11px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-size:14px}
+  .field textarea{resize:vertical;min-height:96px;line-height:1.55}
+  .field .hint{font-weight:400;color:var(--faint)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  /* exchange (copy prompt / paste reply) */
+  .exchange{border:1px solid var(--line);border-radius:12px;padding:15px;background:rgba(0,0,0,.16);margin:6px 0 4px}
+  .ex-step{font-size:12.5px;color:var(--muted);margin-bottom:9px;display:flex;align-items:center;gap:9px;line-height:1.4}
+  .ex-num{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:var(--surface-3);color:var(--gold);font-family:"Space Mono",monospace;font-size:11px;flex-shrink:0;font-weight:700}
+  .ex-prompt{width:100%;min-height:72px;max-height:170px;padding:10px 12px;border-radius:10px;background:#15141d;border:1px solid var(--line);color:var(--muted);font-family:"Space Mono",monospace;font-size:11px;line-height:1.5;resize:vertical;margin-bottom:9px}
+  .ex-reply{width:100%;min-height:58px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-family:"Space Mono",monospace;font-size:12px;line-height:1.5;resize:vertical;margin:0 0 9px}
+  .ex-ok{background:var(--teal-dim);border:1px solid var(--teal);color:#cfeae3;padding:9px 12px;border-radius:9px;font-size:12.5px;margin-top:9px;line-height:1.45}
+
+  .review{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+  .review-flag{font-family:"Space Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .verdict-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .vp{padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:12px;font-weight:600;transition:all .14s}
+  .vp .vp-icn{display:block;font-size:15px;margin-bottom:3px}
+  .vp[data-v="loved"][aria-pressed="true"]{border-color:var(--gold);background:var(--gold-dim);color:var(--gold)}
+  .vp[data-v="liked"][aria-pressed="true"]{border-color:var(--teal);background:var(--teal-dim);color:var(--teal)}
+  .vp[data-v="mixed"][aria-pressed="true"]{border-color:var(--slate);background:var(--slate-dim);color:var(--slate)}
+  .vp[data-v="disliked"][aria-pressed="true"]{border-color:var(--rose);background:var(--rose-dim);color:var(--rose)}
+  .score-field{display:flex;align-items:center;gap:14px}
+  .score-field input[type=range]{flex:1}
+  .score-big{font-family:"Space Mono",monospace;font-weight:700;font-size:18px;min-width:54px;text-align:right}
+  .score-big span{color:var(--faint);font-size:12px;font-weight:400}
+  .editchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .echip{font-size:12px;padding:5px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:6px}
+  .echip.pos{background:var(--teal-dim);color:#cfeae3} .echip.neg{background:var(--rose-dim);color:#eccfd2}
+  .echip button{font-size:13px;line-height:1;opacity:.7} .echip button:hover{opacity:1}
+  .tag-add{display:flex;gap:7px}
+  .tag-add input{flex:1}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+  .inline-err{background:var(--rose-dim);border:1px solid var(--rose);color:#eccfd2;padding:10px 12px;border-radius:9px;font-size:12.5px;margin:9px 0 0;line-height:1.45}
+
+  /* recs */
+  .rec-intro{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .rec-intro b{color:var(--text)}
+  .rec{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:11px;animation:rise .35s var(--ease) both}
+  .rec.deep{border-color:#5a4a2d}
+  .rec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .rec h3{font-family:"Syne",sans-serif;font-size:16px;margin:0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .badge{font-family:"Space Mono",monospace;font-size:9px;letter-spacing:.1em;padding:3px 7px;border-radius:6px;background:var(--gold-dim);color:var(--gold);font-weight:700;text-transform:uppercase}
+  .rec .meta{font-family:"Space Mono",monospace;font-size:11px;color:var(--faint);margin-top:4px}
+  .match{text-align:right;flex-shrink:0}
+  .match .pct{font-family:"Space Mono",monospace;font-size:15px;font-weight:700;color:var(--teal)}
+  .match .lbl{font-size:9px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase}
+  .rec .why{font-size:13px;color:var(--muted);line-height:1.5;margin:11px 0 12px}
+  .rec-foot{display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap}
+  .lookup{font-size:11.5px;color:var(--faint);text-decoration:none;padding:4px 8px;border-radius:7px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:5px}
+  .lookup:hover{color:var(--text);background:var(--surface-2)}
+
+  .dlist-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:14px}
+
+  .footer{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:11.5px;color:var(--faint)}
+  .footer button{color:var(--faint);font-size:11.5px;padding:5px 8px;border-radius:7px}
+  .footer button:hover{color:var(--text);background:var(--surface-2)}
+  .footer .danger:hover{color:var(--rose)}
+  .footer .sep{color:var(--surface-3)}
+
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @media (max-width:600px){
+    .brand h1{font-size:24px}
+    .grid{grid-template-columns:1fr}
+    .dna-grid{grid-template-columns:1fr}
+    .row2,.verdict-pick{grid-template-columns:1fr 1fr}
+  }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <h1>GAME VAULT</h1>
+      <span class="sub">Tell it how a game felt. It builds your taste — and learns what loses you.</span>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-ghost" id="addBtn">
+        <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Log a game</button>
+      <button class="btn btn-primary" id="recBtn">
+        <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.1 5.6L20 9.2l-4.2 3.7L17 19l-5-3-5 3 1.2-6.1L4 9.2l5.9-.6z"/></svg>
+        Recommend</button>
+    </div>
+  </div>
+
+  <div id="profileSlot"></div>
+  <div class="dna-grid" id="dnaGrid"></div>
+
+  <div class="controls">
+    <div class="search">
+      <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input type="text" id="search" placeholder="Search your vault…">
+    </div>
+    <div class="seg" id="verdictSeg">
+      <button data-v="all" aria-pressed="true">All</button>
+      <button data-v="loved">Loved</button>
+      <button data-v="liked">Liked</button>
+      <button data-v="mixed">Mixed</button>
+      <button data-v="disliked">Disliked</button>
+    </div>
+    <select class="filter" id="sortBy">
+      <option value="recent">Newest first</option>
+      <option value="score-desc">Highest score</option>
+      <option value="score-asc">Lowest score</option>
+      <option value="title">A–Z</option>
+    </select>
+    <select class="filter" id="platformFilter"><option value="all">All platforms</option></select>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="footer">
+    <span>Saved privately to this app.</span>
+    <span class="sep">·</span>
+    <button id="exportBtn">Export</button>
+    <button id="importBtn">Import</button>
+    <button id="dismissedBtn">Not interested</button>
+    <span class="sep">·</span>
+    <button class="danger" id="resetBtn">Clear everything</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+const STORAGE_KEY = "vault:data_v2";
+const VERDICTS = {
+  loved:{label:"LOVED",icon:"\u25C6",color:"var(--gold)"},
+  liked:{label:"LIKED",icon:"\u25C6",color:"var(--teal)"},
+  mixed:{label:"MIXED",icon:"\u25C7",color:"var(--slate)"},
+  disliked:{label:"DISLIKED",icon:"\u2715",color:"var(--rose)"}
+};
+
+let data = {games:[], profile:null, dismissed:[]};
+let filter = {verdict:"all", platform:"all", q:""};
+let sortBy = "recent";
+let editingId = null;
+let draftLikes = [], draftDislikes = [];
+
+/* ---------- storage ---------- */
+async function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      data.games = Array.isArray(p.games)?p.games:[];
+      data.profile = p.profile||null;
+      data.dismissed = Array.isArray(p.dismissed)?p.dismissed:[];
+    }
+  }catch(e){ console.error("load failed",e); }
+}
+async function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  catch(e){ console.error("save failed",e); }
+}
+
+/* ---------- helpers ---------- */
+const esc = s => (s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const norm = t => String(t).trim().toLowerCase().replace(/\s+/g," ");
+
+function likeVocab(){ return [...new Set(data.games.flatMap(g=>g.likes||[]))].sort(); }
+function dislikeVocab(){ return [...new Set(data.games.flatMap(g=>g.dislikes||[]))].sort(); }
+function positiveSignals(){ const m={}; data.games.forEach(g=>{ const w=g.score||5; (g.likes||[]).forEach(t=>m[t]=(m[t]||0)+w); }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+function negativeSignals(){ const m={}; data.games.forEach(g=>{ (g.dislikes||[]).forEach(t=>m[t]=(m[t]||0)+1); }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+
+function extractJSON(text){
+  let t = String(text).replace(/```json/gi,"").replace(/```/g,"").trim();
+  try{ return JSON.parse(t); }catch(e){}
+  const arr = t.match(/\[[\s\S]*\]/); if(arr){ try{ return JSON.parse(arr[0]); }catch(e){} }
+  const obj = t.match(/\{[\s\S]*\}/); if(obj){ try{ return JSON.parse(obj[0]); }catch(e){} }
+  throw new Error("no JSON found in the reply");
+}
+
+/* ---------- prompt builders ---------- */
+function buildParsePrompt(title, raw){
+  return `GAME VAULT — parse one game into JSON.
+
+The player wrote about ONE video game (in English, Ukrainian, or Russian). Convert it to structured data. ALL output values must be in English.
+
+Game: "${title||"(untitled)"}"
+Player's words: "${raw}"
+
+Existing liked-tags (reuse the exact tag when the meaning matches; never make near-duplicates; only add a new short tag for a genuinely new idea): ${likeVocab().join(", ")||"(none yet)"}
+Existing dislike-tags: ${dislikeVocab().join(", ")||"(none yet)"}
+
+Return ONLY this JSON, no other text:
+{"verdict":"loved|liked|mixed|disliked","score":<integer 1-10 for how much they liked it, independent of the label>,"likes":["1-5 short lowercase tags"],"dislikes":["0-4 short lowercase tags"],"summary":"one neutral English sentence, max 18 words"}`;
+}
+function buildProfilePrompt(){
+  const lines=data.games.map(g=>`- ${g.title} [${g.verdict} ${g.score}/10]${(g.likes||[]).length?` liked: ${g.likes.join(", ")}`:""}${(g.dislikes||[]).length?`; disliked: ${g.dislikes.join(", ")}`:""}`).join("\n");
+  const pos=positiveSignals().slice(0,8).map(t=>t[0]).join(", ");
+  const neg=negativeSignals().slice(0,8).map(t=>t[0]).join(", ");
+  return `GAME VAULT — write this player's profile as JSON.
+
+From the rated library below, write a short, brutally honest player profile. Be specific and perceptive; you may be blunt and unflattering. If their taste is contradictory or inconsistent, say so plainly — call them contradictive or inconsistent if it's true. No flattery, no vague horoscope lines. English only.
+
+Library (verdict, score/10, liked, disliked):
+${lines}
+
+Consistent likes: ${pos||"(thin)"}
+Consistent turn-offs: ${neg||"(none yet)"}
+
+Return ONLY this JSON, no other text:
+{"name":"<a 2-4 word player archetype, specific to them, Title Case, not generic>","paragraph":"<ONE paragraph, 90-140 words, on who they are as a player, the real patterns, and any contradictions between what they say they like and what their scores reveal>"}`;
+}
+function buildRecPrompt(steer){
+  const pos=data.games.filter(g=>g.verdict==="loved"||g.verdict==="liked").sort((a,b)=>(b.score||0)-(a.score||0)).map(g=>`${g.title} (${g.score}/10${(g.likes||[]).length?`, liked: ${g.likes.join(", ")}`:""})`).join("; ");
+  const dis=data.games.filter(g=>g.verdict==="disliked"||g.verdict==="mixed").map(g=>`${g.title}${(g.dislikes||[]).length?` (${g.dislikes.join(", ")})`:""}`).join("; ");
+  const posSig=positiveSignals().slice(0,8).map(t=>t[0]).join(", ");
+  const negSig=negativeSignals().slice(0,8).map(t=>t[0]).join(", ");
+  const owned=data.games.map(g=>g.title).join("; ");
+  const dismissed=data.dismissed.join("; ");
+  return `GAME VAULT — recommend 3 games as JSON. Please use web search.
+
+Recommend EXACTLY 3 games for this player, tuned to their library below. English only. Search the web to confirm each game is real and get its correct release year and platforms — and dig into small indie titles and recent 2025-2026 releases for the deep cut.
+
+LOVED & LIKED (score, what they liked): ${pos||"(none)"}
+DISLIKED / MIXED (avoid these traits): ${dis||"(none)"}
+Consistent positive signals: ${posSig||"(thin)"}
+Consistent turn-offs to AVOID: ${negSig||"(none)"}${steer?`\n\nThe player is specifically in the mood for: "${steer}". Honor this strongly while respecting their taste and turn-offs.`:""}
+
+Rules:
+- Exactly 3 games. At least ONE must be a non-obvious "deep cut" — lesser-known or indie, not mainstream.
+- Do NOT recommend anything they already logged or dismissed: ${owned}${dismissed?"; "+dismissed:""}.
+- Each "why" references THIS player's taste (name one of their games or a signal), max 2 sentences.
+
+Return ONLY this JSON array, no other text:
+[{"title":"","year":"","platforms":"","match":<50-99>,"kind":"safe or deep cut","why":""}]  (exactly 3 items)`;
+}
+
+/* ---------- exchange UI ---------- */
+function exchangeBlock(prefix, applyLabel, step2){
+  return `<div class="exchange">
+    <div class="ex-step"><span class="ex-num">1</span> Copy this and paste it to Claude in the chat.</div>
+    <textarea class="ex-prompt" id="${prefix}Prompt" readonly placeholder="Press “Copy prompt” to generate it here."></textarea>
+    <button class="btn btn-ghost" id="${prefix}Copy" type="button">
+      <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      Copy prompt</button>
+    <div class="ex-step" style="margin-top:15px"><span class="ex-num">2</span> ${step2}</div>
+    <textarea class="ex-reply" id="${prefix}Reply" placeholder="Paste Claude's JSON reply here…"></textarea>
+    <button class="btn btn-primary" id="${prefix}Apply" type="button">${applyLabel}</button>
+    <div id="${prefix}Err"></div>
+  </div>`;
+}
+function copyTextarea(id, btn){
+  const ta=document.getElementById(id); if(!ta||!ta.value) return;
+  ta.focus(); ta.select(); try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+  const flash=()=>{ const o=btn.innerHTML; btn.innerHTML="✓ Copied — now paste it to Claude"; btn.disabled=true; setTimeout(()=>{ btn.innerHTML=o; btn.disabled=false; },1800); };
+  let ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(flash).catch(()=>{ if(ok) flash(); }); }
+  else if(ok) flash();
+}
+function wireExchange(prefix, buildFn, applyFn){
+  const copyBtn=document.getElementById(prefix+"Copy");
+  const applyBtn=document.getElementById(prefix+"Apply");
+  const err=()=>document.getElementById(prefix+"Err");
+  copyBtn.addEventListener("click",()=>{
+    err().innerHTML="";
+    let prompt;
+    try{ prompt=buildFn(); }catch(e){ err().innerHTML=`<div class="inline-err">${esc(e.message)}</div>`; return; }
+    document.getElementById(prefix+"Prompt").value=prompt;
+    copyTextarea(prefix+"Prompt", copyBtn);
+  });
+  applyBtn.addEventListener("click",()=>{
+    err().innerHTML="";
+    const reply=document.getElementById(prefix+"Reply").value.trim();
+    if(!reply){ err().innerHTML=`<div class="inline-err">Paste Claude's reply first.</div>`; return; }
+    let parsed;
+    try{ parsed=extractJSON(reply); }
+    catch(e){ err().innerHTML=`<div class="inline-err">Couldn't read that — ${esc(e.message)}. Paste Claude's full JSON reply.</div>`; return; }
+    try{ applyFn(parsed); }
+    catch(e){ err().innerHTML=`<div class="inline-err">${esc(e.message)}</div>`; }
+  });
+}
+
+/* ---------- render: profile ---------- */
+function renderProfile(){
+  const slot=document.getElementById("profileSlot");
+  const n=data.games.length;
+  if(data.profile){
+    const p=data.profile;
+    slot.innerHTML=`<div class="profile"><div class="profile-inner">
+      <div class="profile-head"><span class="eyebrow">Your player profile</span><button class="regen" id="regenBtn">↻ Update</button></div>
+      <h2 class="name">${esc(p.name)}</h2>
+      <p class="para">${esc(p.text)}</p>
+      <div class="meta">Read from ${p.generatedAtCount||n} games${p.stale?" · new games logged since — update to refresh":""}</div>
+    </div></div>`;
+    document.getElementById("regenBtn").addEventListener("click",openProfileExchange);
+    return;
+  }
+  if(n>=10){
+    slot.innerHTML=`<div class="progress-card" style="border-style:solid">
+      <span class="eyebrow">Your player profile</span>
+      <p>You've logged ${n} games — enough for a real read. Generate your profile: a named archetype and one brutally honest paragraph drawn from what you loved and what you couldn't stand.</p>
+      <button class="btn btn-primary" id="genProf">Generate profile</button></div>`;
+    document.getElementById("genProf").addEventListener("click",openProfileExchange);
+    return;
+  }
+  const need=Math.max(0,10-n);
+  slot.innerHTML=`<div class="progress-card">
+    <span class="eyebrow">Your player profile</span>
+    <p>Log ${need} more game${need===1?"":"s"} and you can generate a brutally honest read on you as a player — pulled from what you loved and what you couldn't stand.</p>
+    <div class="ptrack"><div class="pfill" data-w="${Math.round(Math.min(n,10)/10*100)}"></div></div>
+    <span class="pcount">${Math.min(n,10)} / 10 games</span></div>`;
+  requestAnimationFrame(()=>{ const f=slot.querySelector(".pfill"); if(f) f.style.width=f.dataset.w+"%"; });
+}
+
+/* ---------- render: DNA ---------- */
+function renderDNA(){
+  const grid=document.getElementById("dnaGrid");
+  if(data.games.length===0){ grid.innerHTML=""; return; }
+  const pos=positiveSignals().slice(0,8), neg=negativeSignals().slice(0,7);
+  const pmax=pos.length?pos[0][1]:1, nmax=neg.length?neg[0][1]:1;
+  const posBars=pos.length?pos.map(t=>`<div class="bar-row"><div class="bar-label"><span>${esc(t[0])}</span><span class="cnt">${t[1]}</span></div><div class="bar-track"><div class="bar-fill pos" data-w="${Math.max(12,Math.round(t[1]/pmax*100))}"></div></div></div>`).join(""):`<p class="panel-empty">Mark what you liked on your games and it'll surface here.</p>`;
+  const negBars=neg.length?neg.map(t=>`<div class="bar-row"><div class="bar-label"><span>${esc(t[0])}</span><span class="cnt">${t[1]}</span></div><div class="bar-track"><div class="bar-fill neg" data-w="${Math.max(12,Math.round(t[1]/nmax*100))}"></div></div></div>`).join(""):`<p class="panel-empty">Nothing's annoyed you on record yet. Give it time.</p>`;
+  grid.innerHTML=`
+    <div class="panel pos"><div class="panel-head"><span class="eyebrow-t">Taste DNA</span><span class="sub">what pulls you in</span></div><div class="bars">${posBars}</div></div>
+    <div class="panel neg"><div class="panel-head"><span class="eyebrow-r">What loses you</span><span class="sub">recurring turn-offs</span></div><div class="bars">${negBars}</div></div>`;
+  requestAnimationFrame(()=>grid.querySelectorAll(".bar-fill").forEach(b=>b.style.width=b.dataset.w+"%"));
+}
+
+/* ---------- render: stats + filters ---------- */
+function renderStats(){
+  const c={loved:0,liked:0,mixed:0,disliked:0};
+  data.games.forEach(g=>{ if(c[g.verdict]!==undefined) c[g.verdict]++; });
+  document.getElementById("stats").innerHTML=Object.keys(VERDICTS).map(v=>`<span><span class="dot" style="background:${VERDICTS[v].color}"></span>${VERDICTS[v].label[0]+VERDICTS[v].label.slice(1).toLowerCase()} <b>${c[v]}</b></span>`).join("");
+  const pf=document.getElementById("platformFilter");
+  const plats=[...new Set(data.games.map(g=>g.platform).filter(Boolean))].sort();
+  const cur=pf.value;
+  pf.innerHTML=`<option value="all">All platforms</option>`+plats.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  if([...pf.options].some(o=>o.value===cur)) pf.value=cur;
+}
+
+/* ---------- render: grid ---------- */
+function renderGrid(){
+  const grid=document.getElementById("grid");
+  let list=data.games.slice();
+  if(filter.verdict!=="all") list=list.filter(g=>g.verdict===filter.verdict);
+  if(filter.platform!=="all") list=list.filter(g=>g.platform===filter.platform);
+  if(filter.q){ const q=filter.q.toLowerCase();
+    list=list.filter(g=>(g.title||"").toLowerCase().includes(q)||(g.likes||[]).some(t=>t.toLowerCase().includes(q))||(g.dislikes||[]).some(t=>t.toLowerCase().includes(q))||(g.summary||"").toLowerCase().includes(q)); }
+  if(sortBy==="recent") list.sort((a,b)=>(b.added||0)-(a.added||0));
+  else if(sortBy==="score-desc") list.sort((a,b)=>(b.score||0)-(a.score||0));
+  else if(sortBy==="score-asc") list.sort((a,b)=>(a.score||0)-(b.score||0));
+  else if(sortBy==="title") list.sort((a,b)=>(a.title||"").localeCompare(b.title||""));
+
+  if(data.games.length===0){
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><h2>Your vault is empty</h2>
+      <p>Log a game you've actually played and describe how it felt — in English, Ukrainian or Russian. The vault files it. Do a handful, then hit Recommend.</p>
+      <button class="btn btn-primary" id="emptyAdd">Log your first game</button></div>`;
+    document.getElementById("emptyAdd").addEventListener("click",openAdd);
+    return;
+  }
+  if(list.length===0){ grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><p>No games match those filters.</p></div>`; return; }
+
+  grid.innerHTML=list.map(g=>{
+    const v=VERDICTS[g.verdict]||VERDICTS.mixed;
+    const likes=(g.likes||[]).map(t=>`<span class="tag pos">${esc(t)}</span>`).join("");
+    const dislikes=(g.dislikes||[]).map(t=>`<span class="tag neg">${esc(t)}</span>`).join("");
+    return `<div class="card v-${g.verdict}"><span class="edge"></span>
+      <div class="card-top"><div><h3>${esc(g.title)}</h3>${g.platform?`<div class="platform">${esc(g.platform)}</div>`:""}</div>
+        <div class="vchip"><span class="verdict">${v.icon} ${v.label}</span><span class="score"><b>${g.score??"–"}</b>/10</span></div></div>
+      ${likes?`<div class="seg-tags"><div class="tlabel pos">Liked</div><div class="tags">${likes}</div></div>`:""}
+      ${dislikes?`<div class="seg-tags"><div class="tlabel neg">Lost you</div><div class="tags">${dislikes}</div></div>`:""}
+      ${g.summary?`<p class="notes">"${esc(g.summary)}"</p>`:""}
+      <div class="card-actions"><button class="mini" data-act="edit" data-id="${g.id}">Edit</button><button class="mini del" data-act="del" data-id="${g.id}">Delete</button></div>
+    </div>`;
+  }).join("");
+}
+
+function renderAll(){ renderProfile(); renderDNA(); renderStats(); renderGrid(); }
+
+/* ---------- add / edit ---------- */
+function renderDraftChips(){
+  const lc=document.getElementById("likeChips"), dc=document.getElementById("dislikeChips");
+  if(lc) lc.innerHTML=draftLikes.map((t,i)=>`<span class="echip pos">${esc(t)}<button data-pool="like" data-i="${i}" aria-label="remove">&times;</button></span>`).join("")||`<span style="font-size:12px;color:var(--faint)">none yet</span>`;
+  if(dc) dc.innerHTML=draftDislikes.map((t,i)=>`<span class="echip neg">${esc(t)}<button data-pool="dislike" data-i="${i}" aria-label="remove">&times;</button></span>`).join("")||`<span style="font-size:12px;color:var(--faint)">none</span>`;
+}
+function gameModal(g){
+  const editing=!!g;
+  g=g||{title:"",platform:"PC",verdict:"liked",score:7,likes:[],dislikes:[],summary:"",rawText:""};
+  draftLikes=[...(g.likes||[])]; draftDislikes=[...(g.dislikes||[])];
+  const lv=likeVocab(), dv=dislikeVocab();
+  const vp=Object.keys(VERDICTS).map(v=>`<button type="button" class="vp" data-v="${v}" aria-pressed="${g.verdict===v}"><span class="vp-icn">${VERDICTS[v].icon}</span>${VERDICTS[v].label[0]+VERDICTS[v].label.slice(1).toLowerCase()}</button>`).join("");
+  return `<div class="scrim" id="scrim"><div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h2>${editing?"Edit game":"Log a game"}</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+    <p class="modal-sub">Write how it felt, then copy the prompt to Claude in chat and paste the reply back to auto-fill the review — or just fill it in by hand. Adjust anything before saving.</p>
+    <div class="row2">
+      <div class="field"><label for="f-title">Title</label><input id="f-title" value="${esc(g.title)}" placeholder="e.g. Disco Elysium" autocomplete="off"></div>
+      <div class="field"><label for="f-plat">Platform</label><input id="f-plat" list="platlist" value="${esc(g.platform)}" placeholder="PC">
+        <datalist id="platlist"><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Nintendo Switch</option><option>Mobile</option><option>Retro</option></datalist></div>
+    </div>
+    <div class="field"><label for="f-raw">How did it feel? <span class="hint">(English / Українська / Русский)</span></label>
+      <textarea id="f-raw" placeholder="The world swallowed me for 80 hours and the writing was unreal, but the combat got old fast and the map was bloated with busywork…">${esc(g.rawText)}</textarea></div>
+    ${exchangeBlock("parse","Apply Claude's read","Paste Claude's reply below to fill the review.")}
+    <div class="review">
+      <div class="review-flag">◆ The read — adjust anything</div>
+      <div class="field"><label>Overall verdict</label><div class="verdict-pick" id="vpick">${vp}</div></div>
+      <div class="field"><label for="f-score">Score <span class="hint">(independent of the label — a "liked 9" is fine)</span></label>
+        <div class="score-field"><input type="range" id="f-score" min="1" max="10" step="1" value="${g.score||7}"><span class="score-big" id="scoreBig">${g.score||7}<span>/10</span></span></div></div>
+      <div class="field"><label>What you liked</label><div class="editchips" id="likeChips"></div>
+        <div class="tag-add"><input id="likeAdd" list="lv" placeholder="add a like…" autocomplete="off"><button type="button" class="btn btn-ghost" data-add="like">Add</button></div>
+        <datalist id="lv">${lv.map(t=>`<option>${esc(t)}</option>`).join("")}</datalist></div>
+      <div class="field"><label>What lost you</label><div class="editchips" id="dislikeChips"></div>
+        <div class="tag-add"><input id="dislikeAdd" list="dv" placeholder="add a turn-off…" autocomplete="off"><button type="button" class="btn btn-ghost" data-add="dislike">Add</button></div>
+        <datalist id="dv">${dv.map(t=>`<option>${esc(t)}</option>`).join("")}</datalist></div>
+      <div class="field"><label for="f-summary">One-line summary</label><input id="f-summary" value="${esc(g.summary)}" placeholder="A neutral one-liner on your take." autocomplete="off"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="saveGame">${editing?"Save changes":"Add to vault"}</button></div>
+  </div></div>`;
+}
+function openAdd(){ editingId=null; mountModal(gameModal(null)); }
+function openEdit(id){ editingId=id; const g=data.games.find(x=>x.id===id); if(g) mountModal(gameModal(g)); }
+
+function mountModal(html){
+  const root=document.getElementById("modalRoot");
+  root.innerHTML=html;
+  const scrim=document.getElementById("scrim");
+  scrim.addEventListener("click",e=>{ if(e.target===scrim) closeModal(); });
+  root.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeModal));
+  renderDraftChips();
+
+  const vpick=document.getElementById("vpick");
+  if(vpick) vpick.addEventListener("click",e=>{ const b=e.target.closest(".vp"); if(!b) return; vpick.querySelectorAll(".vp").forEach(x=>x.setAttribute("aria-pressed",x===b)); });
+  const score=document.getElementById("f-score"), big=document.getElementById("scoreBig");
+  if(score) score.addEventListener("input",()=>{ big.innerHTML=score.value+"<span>/10</span>"; });
+
+  scrim.addEventListener("click",e=>{ const rm=e.target.closest(".echip button"); if(!rm) return;
+    const pool=rm.dataset.pool, i=+rm.dataset.i;
+    if(pool==="like") draftLikes.splice(i,1); else draftDislikes.splice(i,1);
+    renderDraftChips(); });
+  function addTag(pool){ const inp=document.getElementById(pool+"Add"); const val=norm(inp.value); if(!val) return;
+    const target=pool==="like"?draftLikes:draftDislikes; if(!target.some(t=>norm(t)===val)) target.push(val);
+    inp.value=""; inp.focus(); renderDraftChips(); }
+  root.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addTag(b.dataset.add)));
+  ["like","dislike"].forEach(p=>{ const inp=document.getElementById(p+"Add"); if(inp) inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); addTag(p); } }); });
+
+  wireExchange("parse", ()=>{
+    const title=document.getElementById("f-title").value.trim();
+    const raw=document.getElementById("f-raw").value.trim();
+    if(!raw) throw new Error("Write how the game felt first.");
+    return buildParsePrompt(title, raw);
+  }, applyParse);
+
+  const sg=document.getElementById("saveGame"); if(sg) sg.addEventListener("click",saveGame);
+  const t=document.getElementById("f-title"); if(t) t.focus();
+}
+function closeModal(){ document.getElementById("modalRoot").innerHTML=""; editingId=null; }
+
+function applyParse(r){
+  if(r.verdict && VERDICTS[r.verdict]){ document.querySelectorAll("#vpick .vp").forEach(x=>x.setAttribute("aria-pressed", x.dataset.v===r.verdict)); }
+  if(r.score){ const s=Math.max(1,Math.min(10,Math.round(r.score))); document.getElementById("f-score").value=s; document.getElementById("scoreBig").innerHTML=s+"<span>/10</span>"; }
+  if(Array.isArray(r.likes)) draftLikes=[...new Set(r.likes.map(norm).filter(Boolean))];
+  if(Array.isArray(r.dislikes)) draftDislikes=[...new Set(r.dislikes.map(norm).filter(Boolean))];
+  renderDraftChips();
+  if(r.summary) document.getElementById("f-summary").value=String(r.summary);
+  document.getElementById("parseErr").innerHTML=`<div class="ex-ok">Applied. Check the review below and save.</div>`;
+}
+
+async function saveGame(){
+  const title=document.getElementById("f-title").value.trim();
+  if(!title){ document.getElementById("f-title").focus(); return; }
+  const platform=document.getElementById("f-plat").value.trim();
+  const verdict=document.querySelector("#vpick .vp[aria-pressed='true']")?.dataset.v||"liked";
+  const score=parseInt(document.getElementById("f-score").value,10)||7;
+  const summary=document.getElementById("f-summary").value.trim();
+  const rawText=document.getElementById("f-raw").value.trim();
+  const likes=[...new Set(draftLikes.map(norm).filter(Boolean))];
+  const dislikes=[...new Set(draftDislikes.map(norm).filter(Boolean))];
+  if(editingId){ const g=data.games.find(x=>x.id===editingId); if(g) Object.assign(g,{title,platform,verdict,score,summary,rawText,likes,dislikes}); }
+  else { data.games.push({id:uid(),title,platform,verdict,score,summary,rawText,likes,dislikes,added:Date.now()}); }
+  if(data.profile) data.profile.stale=true;
+  await save(); closeModal(); renderAll();
+}
+async function removeGame(id){ data.games=data.games.filter(g=>g.id!==id); if(data.profile) data.profile.stale=true; await save(); renderAll(); }
+
+/* ---------- profile exchange ---------- */
+function openProfileExchange(){
+  if(data.games.length<3){ alertModal("Not enough games","Log at least 3 games first — there's nothing to read yet."); return; }
+  const root=document.getElementById("modalRoot");
+  root.innerHTML=`<div class="scrim" id="scrim"><div class="modal wide" role="dialog" aria-modal="true">
+    <div class="modal-head"><h2>${data.profile?"Update your profile":"Generate your profile"}</h2><button class="x" data-close>&times;</button></div>
+    <p class="modal-sub">Copy the prompt to Claude in chat, paste the reply back, and your player profile saves. Brutally honest by design.</p>
+    ${exchangeBlock("prof","Save profile","Paste Claude's reply (the name + paragraph JSON) below.")}
+  </div></div>`;
+  const scrim=document.getElementById("scrim");
+  scrim.addEventListener("click",e=>{ if(e.target===scrim) closeModal(); });
+  root.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeModal));
+  document.getElementById("profPrompt").value=buildProfilePrompt();
+  wireExchange("prof", buildProfilePrompt, applyProfile);
+}
+async function applyProfile(r){
+  if(!r || (!r.name && !r.paragraph)) throw new Error("That reply is missing name/paragraph.");
+  data.profile={name:r.name||"Unprofiled Player", text:r.paragraph||"", generatedAtCount:data.games.length, generatedAt:Date.now(), stale:false};
+  await save(); closeModal(); renderAll();
+}
+
+/* ---------- recommendations ---------- */
+function recShell(inner){
+  const root=document.getElementById("modalRoot");
+  root.innerHTML=`<div class="scrim" id="scrim"><div class="modal wide" role="dialog" aria-modal="true">
+    <div class="modal-head"><h2>Recommendations</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+    <div id="recBody">${inner}</div></div></div>`;
+  const scrim=document.getElementById("scrim");
+  scrim.addEventListener("click",e=>{ if(e.target===scrim) closeModal(); });
+  root.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeModal));
+}
+function openRecommend(){
+  if(data.games.length<3){
+    recShell(`<p class="modal-sub" style="margin:0">Log at least 3 games first — I need enough signal to read your taste. You have ${data.games.length}.</p>
+      <div class="modal-foot"><button class="btn btn-primary" id="goLog">Log a game</button></div>`);
+    document.getElementById("goLog").addEventListener("click",()=>{ closeModal(); openAdd(); });
+    return;
+  }
+  recShell(`<p class="modal-sub">Steer it if you want, then copy the prompt to Claude in chat and paste the reply back. Claude will search the web — indies included.</p>
+    <div class="field"><label for="steer">Steer this run <span class="hint">(optional)</span></label>
+      <input id="steer" placeholder="e.g. something chill · PC only · like Arcanum but newer" autocomplete="off"></div>
+    ${exchangeBlock("rec","Show my 3 picks","Paste Claude's reply (the JSON array) below.")}`);
+  wireExchange("rec", ()=>buildRecPrompt(document.getElementById("steer").value.trim()), applyRecs);
+}
+function applyRecs(arr){
+  if(!Array.isArray(arr)) throw new Error("Expected a JSON array of 3 games.");
+  const steer=document.getElementById("steer")?.value.trim()||"";
+  const block=new Set([...data.games.map(g=>norm(g.title)), ...data.dismissed.map(norm)]);
+  const recs=arr.filter(r=>r&&r.title&&!block.has(norm(r.title)));
+  if(recs.length===0) throw new Error("No fresh games in that reply — all were already in your vault or dismissed.");
+  renderRecs(recs, steer);
+}
+function renderRecs(recs, steer){
+  const top=positiveSignals().slice(0,3).map(t=>t[0]);
+  const intro=`<div class="rec-intro">From your <b>${data.games.length}</b> logged games${top.length?`, leaning into <b>${top.join(", ")}</b>`:""}${steer?`, steered toward <b>${esc(steer)}</b>`:""}. Not sold on one? Dismiss it and it won't come back.</div>`;
+  const cards=recs.map(r=>{
+    const pct=Math.max(50,Math.min(99,Math.round(r.match||72)));
+    const deep=String(r.kind||"").toLowerCase().includes("deep");
+    const q=encodeURIComponent((r.title||"")+" game");
+    return `<div class="rec${deep?" deep":""}">
+      <div class="rec-top"><div><h3>${esc(r.title)}${deep?`<span class="badge">deep cut</span>`:""}</h3><div class="meta">${esc(r.year||"")}${r.platforms?` · ${esc(r.platforms)}`:""}</div></div>
+        <div class="match"><div class="pct">${pct}%</div><div class="lbl">match</div></div></div>
+      <p class="why">${esc(r.why||"")}</p>
+      <div class="rec-foot">
+        <a class="lookup" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">look it up ↗</a>
+        <button class="mini" data-rec-act="played" data-title="${esc(r.title)}" data-plat="${esc(String(r.platforms||'').split(/[,/]/)[0].trim())}">I've played this →</button>
+        <button class="mini del" data-rec-act="dismiss" data-title="${esc(r.title)}">Not interested</button>
+      </div></div>`;
+  }).join("");
+  const body=document.getElementById("recBody");
+  body.innerHTML=intro+cards+`<div class="modal-foot"><button class="btn btn-ghost" id="againRec">↻ New run</button></div>`;
+  document.getElementById("againRec").addEventListener("click",openRecommend);
+  body.addEventListener("click",async e=>{
+    const b=e.target.closest("[data-rec-act]"); if(!b) return;
+    const title=b.dataset.title;
+    if(b.dataset.recAct==="dismiss"){
+      if(!data.dismissed.some(t=>norm(t)===norm(title))) data.dismissed.push(title);
+      await save(); b.closest(".rec").style.display="none";
+    }else if(b.dataset.recAct==="played"){
+      closeModal(); editingId=null;
+      mountModal(gameModal({title, platform:b.dataset.plat||"PC", verdict:"liked", score:7, likes:[], dislikes:[], summary:"", rawText:""}));
+    }
+  });
+}
+
+/* ---------- dismissed ---------- */
+function openDismissed(){
+  const root=document.getElementById("modalRoot");
+  const items=data.dismissed.length?data.dismissed.map((t,i)=>`<div class="dlist-item"><span>${esc(t)}</span><button class="mini" data-restore="${i}">Restore</button></div>`).join(""):`<p class="modal-sub" style="margin:0">Nothing dismissed yet. When a recommendation isn't for you, hit "Not interested" and it lands here.</p>`;
+  root.innerHTML=`<div class="scrim" id="scrim"><div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h2>Not interested</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+    <p class="modal-sub">Dismissed games never get recommended again. Restore any to let them back into the pool.</p>
+    <div id="dlist">${items}</div></div></div>`;
+  const scrim=document.getElementById("scrim");
+  scrim.addEventListener("click",e=>{ if(e.target===scrim) closeModal(); });
+  root.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeModal));
+  root.querySelector("#dlist").addEventListener("click",async e=>{ const b=e.target.closest("[data-restore]"); if(!b) return; data.dismissed.splice(+b.dataset.restore,1); await save(); openDismissed(); });
+}
+
+/* ---------- import / export / reset ---------- */
+function exportData(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download="game-vault-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function importData(){ document.getElementById("importFile").click(); }
+function handleImportFile(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let parsed; try{ parsed=JSON.parse(reader.result); }catch(e){ alertModal("Import failed","That file isn't valid JSON."); return; }
+    if(!parsed||!Array.isArray(parsed.games)){ alertModal("Import failed","That file doesn't look like a vault export."); return; }
+    confirmModal("Import library?",`This replaces your current ${data.games.length} games with ${parsed.games.length} from the file. Export first if you want a backup.`,"Replace",async()=>{
+      data.games=parsed.games; data.profile=parsed.profile||null; data.dismissed=Array.isArray(parsed.dismissed)?parsed.dismissed:[];
+      await save(); closeModal(); renderAll(); });
+  };
+  reader.readAsText(file);
+}
+function confirmReset(){
+  confirmModal("Clear your vault?",`This permanently deletes all ${data.games.length} games, your profile, and your dismissed list. There's no undo. Export first if you might want it back.`,"Delete all",async()=>{
+    data={games:[],profile:null,dismissed:[]}; await save(); closeModal(); renderAll(); });
+}
+function confirmModal(title,body,confirmLabel,onConfirm){
+  const root=document.getElementById("modalRoot");
+  root.innerHTML=`<div class="scrim" id="scrim"><div class="modal" role="dialog">
+    <div class="modal-head"><h2>${esc(title)}</h2></div><p class="modal-sub" style="margin-bottom:0">${esc(body)}</p>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn" style="background:var(--rose-dim);color:var(--rose);border-color:var(--rose)" id="confirmYes">${esc(confirmLabel)}</button></div></div></div>`;
+  const scrim=document.getElementById("scrim");
+  scrim.addEventListener("click",e=>{ if(e.target===scrim) closeModal(); });
+  root.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeModal));
+  document.getElementById("confirmYes").addEventListener("click",onConfirm);
+}
+function alertModal(title,body){
+  const root=document.getElementById("modalRoot");
+  root.innerHTML=`<div class="scrim" id="scrim"><div class="modal" role="dialog">
+    <div class="modal-head"><h2>${esc(title)}</h2><button class="x" data-close>&times;</button></div><p class="modal-sub" style="margin-bottom:0">${esc(body)}</p>
+    <div class="modal-foot"><button class="btn btn-primary" data-close>OK</button></div></div></div>`;
+  const scrim=document.getElementById("scrim");
+  scrim.addEventListener("click",e=>{ if(e.target===scrim) closeModal(); });
+  root.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeModal));
+}
+
+/* ---------- wire up ---------- */
+document.getElementById("addBtn").addEventListener("click",openAdd);
+document.getElementById("recBtn").addEventListener("click",openRecommend);
+document.getElementById("exportBtn").addEventListener("click",exportData);
+document.getElementById("importBtn").addEventListener("click",importData);
+document.getElementById("dismissedBtn").addEventListener("click",openDismissed);
+document.getElementById("resetBtn").addEventListener("click",confirmReset);
+document.getElementById("importFile").addEventListener("change",e=>{ if(e.target.files[0]){ handleImportFile(e.target.files[0]); e.target.value=""; } });
+document.getElementById("search").addEventListener("input",e=>{ filter.q=e.target.value; renderGrid(); });
+document.getElementById("platformFilter").addEventListener("change",e=>{ filter.platform=e.target.value; renderGrid(); });
+document.getElementById("sortBy").addEventListener("change",e=>{ sortBy=e.target.value; renderGrid(); });
+document.getElementById("verdictSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; filter.verdict=b.dataset.v; document.querySelectorAll("#verdictSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b)); renderGrid(); });
+document.getElementById("grid").addEventListener("click",e=>{ const b=e.target.closest("[data-act]"); if(!b) return; if(b.dataset.act==="edit") openEdit(b.dataset.id); else if(b.dataset.act==="del") removeGame(b.dataset.id); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+
+(async function init(){ await load(); renderAll(); })();
+</script>
